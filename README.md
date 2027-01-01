@@ -33,6 +33,7 @@ I'm looking for a **remote entry-level IT support role**. I learn by building th
 - IT Support Bootcamp, Netcom Training, 2026
 - NCFE Level 3 Certificate in Cyber Security Practices, Strive Training, 2026
 - Cisco Networking Academy basics, 2026
+- Hack The Box Academy: Linux Fundamentals module (30 sections) completed
 - Self-study, no exam taken: CompTIA A+ material, networking, some Codecademy courses
 
 ## Contact

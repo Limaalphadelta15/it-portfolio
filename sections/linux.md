@@ -11,3 +11,5 @@
 | [Docker Desktop on Arch](../guides/docker-desktop-arch.md) | Fixing an install conflict |
 
 Example configurations: [SSH server](../configs/ssh-server.md) · [Firewall and fail2ban](../configs/firewall-fail2ban.md) · [Laptop power](../configs/laptop-power.md)
+
+Training: Hack The Box Academy Linux Fundamentals (shell, files, permissions, services, networking, security basics).
