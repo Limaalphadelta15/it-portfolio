@@ -1,0 +1,18 @@
+{
+  "%n active windows": {
+    "one": "%n active window",
+    "other": "%n active windows"
+  },
+  "%n processes shown": {
+    "one": "%n process shown",
+    "other": "%n processes shown"
+  },
+  "%n startup commands": {
+    "one": "%n startup command",
+    "other": "%n startup commands"
+  },
+  "%n custom keybindings": {
+    "one": "%n custom keybinding",
+    "other": "%n custom keybindings"
+  }
+}

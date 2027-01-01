@@ -1,0 +1,11 @@
+<RCC>
+    <qresource prefix="/">
+        <file alias="Main.qml">Main.qml</file>
+        <file alias="AppRow.qml">AppRow.qml</file>
+        <file alias="StatCard.qml">StatCard.qml</file>
+        <file alias="Sparkline.qml">Sparkline.qml</file>
+        <file alias="i18n/en.json">i18n/en.json</file>
+        <file alias="i18n/ru.json">i18n/ru.json</file>
+        <file alias="i18n/ro.json">i18n/ro.json</file>
+    </qresource>
+</RCC>

@@ -1,0 +1,126 @@
+#!/bin/bash
+# Scan a QR code with the laptop webcam. Shows a small preview window to aim;
+# closes on the first code and copies it to the clipboard. Press again to cancel.
+# Cycles exposure so bright phone screens don't blow out to white.
+# Wi-Fi codes (WIFI:...) also get a notification that joins the network on click.
+# webcam-qr --text '<contents>' handles a code's text without using the camera.
+
+notify() {  # notify-send, with the body escaped because it is read as markup
+  local title=$1 body=$2; shift 2
+  body=${body//&/\&amp;}; body=${body//</\&lt;}; body=${body//>/\&gt;}
+  notify-send "$@" -- "$title" "$body"
+}
+
+parse_wifi() {  # WIFI:S:name;T:WPA;P:pass;H:false;; with \-escaped specials
+  local s=${1:5} key="" val="" c i in_val=0
+  SSID="" PASS="" AUTH="" HIDDEN=""
+  for ((i = 0; i < ${#s}; i++)); do
+    c=${s:i:1}
+    if ((!in_val)); then
+      case $c in :) in_val=1 ;; ";") key="" ;; *) key+=$c ;; esac
+    elif [[ $c == "\\" ]]; then
+      ((i++)); val+=${s:i:1}
+    elif [[ $c == ";" ]]; then
+      case ${key^^} in S) SSID=$val ;; P) PASS=$val ;; T) AUTH=${val^^} ;; H) HIDDEN=${val,,} ;; esac
+      key="" val="" in_val=0
+    else
+      val+=$c
+    fi
+  done
+  [[ -n $SSID ]]
+}
+
+wifi_profile() {  # UUID of the saved (or with --active, connected) profile for $SSID
+  local uuid type
+  while IFS=: read -r uuid type; do
+    [[ $type == 802-11-wireless ]] || continue
+    [[ $(nmcli -e no -g 802-11-wireless.ssid connection show "$uuid") == "$SSID" ]] &&
+      { echo "$uuid"; return 0; }
+  done < <(nmcli -t -f UUID,TYPE connection show "$@")
+  return 1
+}
+
+join_wifi() {
+  local uuid err args
+  if uuid=$(wifi_profile) && nmcli -w 30 connection up "$uuid" >/dev/null 2>&1; then
+    notify "Wi-Fi connected" "$SSID"; return 0
+  fi
+  args=(device wifi connect "$SSID")
+  [[ -n $PASS && $AUTH != NOPASS ]] && args+=(password "$PASS")
+  [[ $HIDDEN == true ]] && args+=(hidden yes)
+  if err=$(nmcli -w 30 "${args[@]}" 2>&1 >/dev/null); then
+    notify "Wi-Fi connected" "$SSID"
+  else
+    notify "Couldn't join $SSID" "${err:-Unknown error}"; return 1
+  fi
+}
+
+handle_result() {
+  local title="Wi-Fi password copied" hint="Password copied. "
+  if [[ ${1^^} != WIFI:* ]] || ! parse_wifi "$1"; then
+    printf '%s' "$1" | wl-copy
+    notify "QR copied" "$1"
+    return
+  fi
+  # Keep the word "code" out of these messages: Omarchy would take a name like
+  # HOME5G for a login code and offer to copy it over the password.
+  if [[ -n $PASS ]]; then
+    printf '%s' "$PASS" | wl-copy --sensitive  # stays out of clipboard history
+  else
+    title="Wi-Fi QR scanned" hint=""
+  fi
+  if wifi_profile --active >/dev/null; then
+    notify "$title" "Already connected to $SSID"
+  elif [[ $AUTH == WPA2-EAP ]]; then
+    notify "$title" "$SSID needs a company or school login, so join it from Wi-Fi settings"
+  elif [[ $(notify "Connect to $SSID?" "${hint}Click to join this Wi-Fi network" \
+      -t 30000 -A default=Connect) == default ]]; then
+    join_wifi
+  fi
+}
+
+if [[ $1 == --text ]]; then handle_result "$2"; exit; fi
+
+DEV=${1:-/dev/video0}
+LOCK=${XDG_RUNTIME_DIR:-/tmp}/webcam-qr.pid
+EXPOSURES=(30 60 15 120 8 250)
+
+if [[ -f $LOCK ]] && kill -0 "$(cat "$LOCK")" 2>/dev/null; then
+  kill "$(cat "$LOCK")"
+  notify-send -t 2000 "QR scan cancelled"; exit 0
+fi
+echo $$ > "$LOCK"
+
+restore() {
+  kill "$CYCLER" "$ZBAR" "$TIMER" 2>/dev/null
+  v4l2-ctl -d "$DEV" -c auto_exposure=3 2>/dev/null
+  rm -f "$LOCK"
+}
+trap restore EXIT
+trap 'exit 1' TERM INT
+
+zbarcam --oneshot --raw -Sdisable -Sqrcode.enable "$DEV" > "${LOCK}.out" 2>/dev/null &
+ZBAR=$!
+
+( sleep 1
+  v4l2-ctl -d "$DEV" -c auto_exposure=1 2>/dev/null
+  while true; do
+    for e in "${EXPOSURES[@]}"; do
+      v4l2-ctl -d "$DEV" -c exposure_time_absolute=$e 2>/dev/null
+      sleep 0.7
+    done
+  done ) &
+CYCLER=$!
+
+( sleep 60; kill $ZBAR 2>/dev/null ) &
+TIMER=$!
+wait $ZBAR
+kill $TIMER 2>/dev/null
+
+RESULT=$(cat "${LOCK}.out"); rm -f "${LOCK}.out"
+if [[ -n $RESULT ]]; then
+  restore; trap - EXIT TERM INT  # free the camera while the prompt waits
+  handle_result "$RESULT"
+else
+  notify-send "Webcam QR" "No code found"
+fi

@@ -1,0 +1,7 @@
+{
+  "%n apps": { "one": "%n app", "other": "%n apps" },
+  "%n cores": { "one": "%n core", "other": "%n cores" },
+  "%n windows": { "one": "%n window", "other": "%n windows" },
+  "Background service · %n processes": { "one": "Background service · %n process", "other": "Background service · %n processes" },
+  "Trimmed %n idle apps, freeing %1 of RAM": { "one": "Trimmed %n idle app, freeing %1 of RAM", "other": "Trimmed %n idle apps, freeing %1 of RAM" }
+}

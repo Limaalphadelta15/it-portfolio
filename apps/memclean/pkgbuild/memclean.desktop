@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Memclean
+Comment=See what each app costs in memory, CPU, and battery, and deal with the hogs
+Comment[ru]=Сколько памяти, ЦП и батареи тратит каждое приложение — и что с этим делать
+Comment[ro]=Câtă memorie, CPU și baterie consumă fiecare aplicație și ce poți face
+Exec=memclean
+Icon=memclean
+Terminal=false
+Categories=System;Monitor;Utility;
+Keywords=memory;ram;battery;energy;task manager;kill;freeze;
+StartupWMClass=memclean

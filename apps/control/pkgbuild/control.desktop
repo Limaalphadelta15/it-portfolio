@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Control
+Name[da]=Kontrolpanel
+Comment=Tweak all device, display, audio, input, theme, and system settings
+Comment[da]=Tilpas alle skærm-, lyd-, input-, tema- og systemindstillinger
+Exec=control %f
+Icon=control
+Terminal=false
+Categories=Settings;System;Utility;
+StartupWMClass=control
